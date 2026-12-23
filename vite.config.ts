@@ -1,21 +1,8 @@
 import { defineConfig } from 'vite'
-import { tanstackStart } from '@tanstack/react-start/plugin/vite'
-import { nitro } from 'nitro/vite'
 import viteReact from '@vitejs/plugin-react'
-import tailwindcss from '@tailwindcss/vite'
 
+// This repository is the standalone Vite game. The browser entry point is
+// index.html -> src/main.tsx; do not run it through TanStack Start or Nitro.
 export default defineConfig({
-  resolve: { tsconfigPaths: true },
-  plugins: [
-    tailwindcss(),
-    tanstackStart({
-      router: {
-        customScaffolding: {
-          routeTemplate: '',
-        },
-      },
-    }),
-    nitro(),
-    viteReact(),
-  ],
+  plugins: [viteReact()],
 })
