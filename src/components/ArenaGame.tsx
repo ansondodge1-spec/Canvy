@@ -168,7 +168,7 @@ export function ArenaGame() {
     if (hud.onPlatform && !hud.canLeave) {
       prompt = 'Spend your skill point at the upgrade bot first'
     } else if (hud.nearBot) {
-      prompt = touch ? '' : 'Press E to open the skill tree'
+      prompt = touch ? '' : 'Click the upgrade bot or press E to open its menu'
     } else if (hud.nearPaint) {
       prompt = touch ? '' : "Press E to change your robot's colour and model"
     } else if (hud.canLeave) {
