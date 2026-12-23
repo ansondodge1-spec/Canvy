@@ -211,6 +211,10 @@ type Enemy = {
   flash: number
   walk: number
   hitId: number
+  burn: number
+  burnTick: number
+  poison: number
+  poisonTick: number
 }
 
 type Particle = {
@@ -1126,6 +1130,10 @@ export function createEngine(
       flash: 0,
       walk: Math.random() * 6,
       hitId: -1,
+      burn: 0,
+      burnTick: 0,
+      poison: 0,
+      poisonTick: 0,
     }
   }
 
@@ -1471,6 +1479,17 @@ export function createEngine(
     arrows = []
   }
 
+  function applyElemental(e: Enemy) {
+    if (owned.includes('elem1')) {
+      e.burn = Math.max(e.burn, owned.includes('elem3') ? 8 : 4)
+      e.burnTick = Math.min(e.burnTick || 0.5, 0.5)
+    }
+    if (owned.includes('elem2')) {
+      e.poison = Math.max(e.poison, owned.includes('elem4') ? 10 : 5)
+      e.poisonTick = Math.min(e.poisonTick || 0.8, 0.8)
+    }
+  }
+
   function spawnArrow(
     x: number,
     y: number,
@@ -1542,6 +1561,7 @@ export function createEngine(
           if (p.y < 0 || p.y > 2.3 * e.scale) continue
           const crit = Math.random() < stats.crit
           e.hp -= a.dmg * (crit ? 2 : 1)
+          applyElemental(e)
           e.flash = 0.16
           e.windup = 0
           e.strike = 0
@@ -1871,6 +1891,7 @@ export function createEngine(
       e.hitId = swingId
       const crit = Math.random() < stats.crit
       e.hp -= dmg * (crit ? 2 : 1)
+      applyElemental(e)
       if (crit)
         emit(e.group.position.x, 1.6 * e.scale, e.group.position.z, 24, 9)
       e.flash = 0.16
@@ -2062,6 +2083,26 @@ export function createEngine(
       const pos = e.group.position
       e.flash = Math.max(0, e.flash - dt)
       e.cooldown = Math.max(0, e.cooldown - dt)
+      if (e.burn > 0) {
+        e.burn = Math.max(0, e.burn - dt)
+        e.burnTick -= dt
+        if (e.burnTick <= 0) {
+          e.hp -= owned.includes('elem7') ? 2 : 1
+          e.burnTick = 0.75
+          e.flash = 0.12
+          emit(pos.x, 0.8 * e.scale, pos.z, 5, 2)
+        }
+      }
+      if (e.poison > 0) {
+        e.poison = Math.max(0, e.poison - dt)
+        e.poisonTick -= dt
+        if (e.poisonTick <= 0) {
+          e.hp -= owned.includes('elem4') ? 2 : 1
+          e.poisonTick = 0.9
+          e.flash = 0.12
+          emit(pos.x, 0.6 * e.scale, pos.z, 4, 1.5)
+        }
+      }
       const dx = px - pos.x
       const dz = pz - pos.z
       const dist = Math.hypot(dx, dz) || 0.001
