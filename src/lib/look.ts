@@ -7,7 +7,7 @@ export type ColorId =
   | 'gold'
   | 'steel'
 
-export type ModelId = 'standard' | 'heavy' | 'slim' | 'spiked'
+export type ModelId = 'standard' | 'heavy' | 'slim' | 'spiked' | 'titan' | 'scout' | 'striker' | 'guardian'
 
 export type Look = { color: ColorId; model: ModelId }
 
@@ -25,7 +25,7 @@ export const COLORS: ReadonlyArray<{
   { id: 'crimson', title: 'Crimson', body: 0x8f2f36, glow: 0xff3b30 },
   { id: 'violet', title: 'Violet', body: 0x6a45a0, glow: 0xc084fc },
   { id: 'gold', title: 'Gold', body: 0xa88a26, glow: 0xfacc15 },
-  { id: 'steel', title: 'Steel', body: 0x6b7280, glow: 0xe5e7eb },
+  { id: 'steel', title: 'Steel', body: 0x6b7280, glow: 0xe5e7eb },\n  { id: 'plasma', title: 'Plasma', body: 0x5637a8, glow: 0x9b5cff },\n  { id: 'ice', title: 'Glacier', body: 0x477d9b, glow: 0x8ceaff },\n  { id: 'rust', title: 'Rust', body: 0x87472b, glow: 0xff9a52 },\n  { id: 'neon', title: 'Neon', body: 0x244f45, glow: 0x00ffb3 },\n  { id: 'shadow', title: 'Shadow', body: 0x292d3c, glow: 0x777caa },\n  { id: 'pearl', title: 'Pearl', body: 0xb6b9c2, glow: 0xffffff },\n  { id: 'magenta', title: 'Magenta', body: 0x873b78, glow: 0xff58d6 },\n  { id: 'lime', title: 'Lime', body: 0x547a24, glow: 0xc4ff3d },
 ]
 
 export const MODELS: ReadonlyArray<{
@@ -36,7 +36,7 @@ export const MODELS: ReadonlyArray<{
   { id: 'standard', title: 'Standard', text: 'Balanced frame' },
   { id: 'heavy', title: 'Heavy', text: 'Broad, thick plating' },
   { id: 'slim', title: 'Slim', text: 'Light, narrow frame' },
-  { id: 'spiked', title: 'Spiked', text: 'Armour with spikes' },
+  { id: 'spiked', title: 'Spiked', text: 'Armour with spikes' },\n  { id: 'titan', title: 'Titan', text: 'Massive reinforced chassis' },\n  { id: 'scout', title: 'Scout', text: 'Compact agile chassis' },\n  { id: 'striker', title: 'Striker', text: 'Angular attack frame' },\n  { id: 'guardian', title: 'Guardian', text: 'Heavy defensive frame' },
 ]
 
 export function hex(n: number) {
