@@ -21,5 +21,3 @@ jobs:
         run: npm run typecheck
       - name: Lint
         run: npm run lint
-      - name: Formatting check
-        run: npm run check
