@@ -1,18 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { definePage, guardRoute, pageHead } from '@softr/sdk'
 import { ArenaGame } from '#/components/ArenaGame.tsx'
 import { PasswordGate } from '#/components/PasswordGate.tsx'
 import { APP_NAME, AppMark } from '#/lib/app.ts'
 
-const pageSettings = definePage({
-  name: 'Game',
-  title: 'Steel Arena',
-  visibility: { userGroupTypes: ['NON_LOGGED_IN_USERS', 'LOGGED_IN_USERS'] },
-})
-
 export const Route = createFileRoute('/')({
-  beforeLoad: guardRoute(pageSettings),
-  head: pageHead(pageSettings),
   component: Game,
 })
 
