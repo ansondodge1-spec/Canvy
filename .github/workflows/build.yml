@@ -15,11 +15,11 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Production build
+        run: npm run build
       - name: TypeScript check
         run: npm run typecheck
       - name: Lint
         run: npm run lint
       - name: Formatting check
         run: npm run check
-      - name: Production build
-        run: npm run build
