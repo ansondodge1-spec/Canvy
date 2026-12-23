@@ -14,5 +14,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm install
-      - run: npm run build
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Formatting check
+        run: npm run check
+      - name: Production build
+        run: npm run build
