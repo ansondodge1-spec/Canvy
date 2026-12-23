@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@400;500;600;700&display=swap');
+
+:root {
+  font-family: 'Rajdhani', sans-serif;
+  color-scheme: dark;
+}
+
+@theme {
+  --font-heading: 'Orbitron', sans-serif;
+  --font-sans: 'Rajdhani', sans-serif;
+}
