@@ -2,7 +2,7 @@ name: Build Steel Arena
 
 on:
   push:
-    branches: [main]
+    branches: [main, restore-original-steel-arena]
   pull_request:
     branches: [main]
 
