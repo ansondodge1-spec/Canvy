@@ -277,7 +277,7 @@ export function ArenaGame() {
                     (w) => (
                       <Button
                         key={w.id}
-                        size="xs"
+                        size="sm"
                         variant={hud.weapon === w.id ? 'default' : 'outline'}
                         onClick={() => engineRef.current?.setWeapon(w.id)}
                       >
