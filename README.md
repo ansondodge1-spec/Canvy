@@ -34,3 +34,7 @@ npm run preview
 - **Robot Garage** — change your robot's colour and frame
 
 The original Softr project is separate; this repository is the standalone code version.
+
+## Current build notes
+
+The app uses Vite 7 with the matching React plugin 5 release. GitHub Actions runs the TypeScript check and production Vite build on pushes to `main`.
