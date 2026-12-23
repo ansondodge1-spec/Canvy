@@ -60,7 +60,7 @@ export function createEngine(canvas:HTMLCanvasElement, container:HTMLElement, ev
   const bots:Bot[]=[]
   const keys=new Set<string>()
   const clock=new THREE.Clock()
-  let phase:Phase='menu',running=true,locked=false,touch=false,moveX=0,moveY=0,lookX=0,lookY=0,velY=0,onGround=true,lastAttack=0,lastDash=0,lastHud=0,spawnTimer=0,invulnerable=0,lift=5,paintOpen=false,treeOpen=false
+  let phase:Phase='menu',running=true,locked=false,touch=false,moveX=0,moveY=0,lookX=0,lookY=0,velY=0,onGround=true,lastAttack=0,lastDash=0,lastHud=0,lastRegen=0,spawnTimer=0,invulnerable=0,lift=5,paintOpen=false,treeOpen=false
   const eye=new THREE.Vector3(); const forward=new THREE.Vector3(); const right=new THREE.Vector3()
   const elevator=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,.45,32),new THREE.MeshStandardMaterial({color:0x4e6d87,metalness:.75,roughness:.35,emissive:0x102638}));elevator.position.set(0,5,0);elevator.castShadow=true;scene.add(elevator)
   const upgradeBot=new THREE.Group();upgradeBot.position.set(2,0,8);scene.add(upgradeBot)
@@ -101,22 +101,22 @@ bow.position.set(.42,-.22,-.65);weaponMeshes.add(bow)
     return {mesh:group,hp:35+player.wave*7,maxHp:35+player.wave*7,speed:1.2+Math.random()*.6+player.wave*.08,hitAt:0}
   }
   function sayCommentary(){const a=['That robot just walked into a bad career choice.','I have seen shopping carts with better steering.','Somebody tell that bot the match started.','The arena floor is undefeated. So far.'];const b=['A bold strategy. Not a good one, but bold.','That was almost impressive. Almost.','Our repair crew is going to need a vacation.','The champion is making scrap metal look easy.'];ev.onCommentary(Math.random()>.5?'BOLT':'SPARK',(Math.random()>.5?a:b)[Math.floor(Math.random()*4)])}
-  function spawnWave(){player.wave++;sayCommentary();const count=Math.min(3+player.wave,12);for(let i=0;i<count;i++)bots.push(makeBot());spawnTimer=0;emitHud()}
+  function spawnWave(){player.wave++;if(owned.includes('hull2'))player.hp=Math.min(player.maxHp,player.hp+25);if(owned.includes('hull7'))player.hp=Math.min(player.maxHp,player.hp+30);sayCommentary();const count=Math.min(3+player.wave,12);for(let i=0;i<count;i++)bots.push(makeBot());spawnTimer=0;emitHud()}
   function emitHud(){ev.onHud({wave:player.wave,score:player.score,hp:player.hp,maxHp:player.maxHp,dash:player.dash,left:bots.length,kills:player.kills,points:player.points,nearBot:bots.some(b=>b.mesh.position.distanceTo(camera.position)<3),onPlatform:Math.hypot(camera.position.x,camera.position.z)<2.5&&lift<=0,canLeave:true,lift,weapon:player.weapon,weapons:WEAPONS.map(w=>w.id),nearPaint:camera.position.distanceTo(upgradeBot.position)<3})}
   function emitSkills(){ev.onSkills({points:player.points,owned:[...owned]})}
   function endGame(){phase='over';ev.onPhase(phase);ev.onOver({score:player.score,wave:player.wave,kills:player.kills});document.exitPointerLock?.()}
-  function damagePlayer(amount:number){if(performance.now()<invulnerable)return;player.hp=Math.max(0,player.hp-amount);invulnerable=performance.now()+650;ev.onHurt();if(player.hp<=0)endGame()}
-  function attack(){const now=performance.now();const delay=player.weapon==='hammer'?850:player.weapon==='bow'?500:player.weapon==='spear'?520:360;if(now-lastAttack<delay)return;lastAttack=now
+  function damagePlayer(amount:number){if(performance.now()<invulnerable)return;if(owned.includes('hull3'))amount*=.75;if(owned.includes('hull6'))amount*=.85;player.hp=Math.max(0,player.hp-amount);invulnerable=performance.now()+650;ev.onHurt();if(player.hp<=0)endGame()}
+  function attack(){const now=performance.now();const baseDelay=player.weapon==='hammer'?850:player.weapon==='bow'?500:player.weapon==='spear'?520:360;const speedBoost=player.weapon==='blade'&&owned.includes('blade3')?1.25:player.weapon==='bow'?(owned.includes('bow2')?1.35:1)*(owned.includes('bow5')?1.25:1):player.weapon==='spear'?(owned.includes('spear3')?1.3:1)*(owned.includes('spear8')?1.3:1):player.weapon==='hammer'&&owned.includes('hammer6')?1.25:1;const delay=baseDelay/speedBoost;if(now-lastAttack<delay)return;lastAttack=now
     camera.getWorldDirection(forward)
     if(player.weapon==='bow'){const origin=camera.position.clone();const ray=new THREE.Raycaster(origin,forward,0,28);const hits=ray.intersectObjects(bots.flatMap(b=>b.mesh.children),true);if(hits.length){let node:THREE.Object3D|null=hits[0].object;while(node&& !bots.some(b=>b.mesh===node))node=node.parent;const target=bots.find(b=>b.mesh===node);if(target)hurtBot(target,12+bonus('bow'))}return}
     let hit=false
-    for(const b of bots){const delta=b.mesh.position.clone().sub(camera.position);const dist=delta.length();delta.normalize();if(dist<(player.weapon==='spear'?4.2:player.weapon==='hammer'?3.2:2.5)&&delta.dot(forward)>.55){hurtBot(b,(player.weapon==='hammer'?24:player.weapon==='spear'?15:13)+bonus(player.weapon));hit=true}}
+    for(const b of bots){const delta=b.mesh.position.clone().sub(camera.position);const dist=delta.length();delta.normalize();const reach=player.weapon==='spear'?4.2+(owned.includes('spear2')?1.2:0)+(owned.includes('spear7')?1.5:0):player.weapon==='hammer'?3.2+(owned.includes('hammer7')?1:0):2.5+(owned.includes('blade2')?.6:0)+(owned.includes('blade7')?.8:0);if(dist<reach&&delta.dot(forward)>.55){let damage=(player.weapon==='hammer'?24:player.weapon==='spear'?15:13)+bonus(player.weapon);if(player.weapon==='blade'&&owned.includes('blade4')&&Math.random()<.25)damage*=owned.includes('blade9')?3:2;if(owned.includes('elem1'))damage+=2;if(owned.includes('elem2'))damage+=2;hurtBot(b,damage);hit=true}}
     ev.onHit(hit)
     const active=player.weapon==='blade'?blade:player.weapon==='spear'?spear:hammer;active.rotation.x=-.8;setTimeout(()=>{if(active)active.rotation.x=0},120)
   }
   function bonus(branch:string){return owned.filter(id=>id.startsWith(branch)).length*2+(owned.includes('blade8')?1:0)}
   function hurtBot(b:Bot,amount:number){b.hp-=amount;if(b.hp<=0){scene.remove(b.mesh);const i=bots.indexOf(b);if(i>=0)bots.splice(i,1);player.kills++;player.score+=100;player.points++;if(player.kills%2===0)sayCommentary();emitSkills()} }
-  function doDash(){const now=performance.now();if(player.dash<35||now-lastDash<250)return;lastDash=now;player.dash-=35;camera.getWorldDirection(forward);camera.position.addScaledVector(forward,2.8);camera.position.y=Math.max(1.7,camera.position.y)}
+  function doDash(){const now=performance.now();if(player.dash<35||now-lastDash<(owned.includes('rig2')?160:250))return;lastDash=now;player.dash-=35;camera.getWorldDirection(forward);camera.position.addScaledVector(forward,2.8);camera.position.y=Math.max(1.7,camera.position.y)}
   function onKeyDown(e:KeyboardEvent){keys.add(e.code);if(e.code==='KeyE'&&camera.position.distanceTo(upgradeBot.position)<3.2){treeOpen=true;ev.onTree();document.exitPointerLock?.();return}if(e.code==='Space'){e.preventDefault();if(onGround){velY=7;onGround=false}}if(e.code==='KeyF')attack();if(e.code==='ShiftLeft'||e.code==='ShiftRight')doDash();if(e.code==='KeyQ')cycleWeapon();if(e.code==='Escape'&&phase==='playing'){phase='paused';ev.onPhase(phase)}}
   function onKeyUp(e:KeyboardEvent){keys.delete(e.code)}
   function cycleWeapon(){const ids=WEAPONS.map(w=>w.id);player.weapon=ids[(ids.indexOf(player.weapon)+1)%ids.length];refreshWeapon();emitHud()}
@@ -145,7 +145,7 @@ bow.position.set(.42,-.22,-.65);weaponMeshes.add(bow)
   resize();requestAnimationFrame(frame)
   return {
     begin(){if(phase==='over'){player.hp=player.maxHp;player.score=0;player.kills=0;player.wave=0;player.points=0;owned.length=0;bots.splice(0).forEach(b=>scene.remove(b.mesh));emitSkills()}phase='playing';ev.onPhase(phase);if(!touch)canvas.requestPointerLock?.();if(!player.wave)spawnWave()},
-    buy(id){const s=SKILLS.find(x=>x.id===id);if(!s||owned.includes(id)||player.points<=0||!s.requires.every(r=>owned.includes(r)))return;owned.push(id);player.points--;if(id==='hull1'){player.maxHp+=30;player.hp=player.maxHp}if(id==='hull5'){player.maxHp+=40;player.hp=player.maxHp}emitSkills();emitHud()},
+    buy(id){const s=SKILLS.find(x=>x.id===id);if(!s||owned.includes(id)||player.points<=0||!s.requires.every(r=>owned.includes(r)))return;owned.push(id);player.points--;if(id==='hull1'){player.maxHp+=30;player.hp=player.maxHp}if(id==='hull5'){player.maxHp+=40;player.hp=player.maxHp}if(id==='hull7')player.hp=Math.min(player.maxHp,player.hp+30);if(id==='hull2')player.hp=Math.min(player.maxHp,player.hp+25);emitSkills();emitHud()},
     openTree(){treeOpen=true;ev.onTree();document.exitPointerLock?.()},
     openPaint(){paintOpen=true;ev.onPaint();document.exitPointerLock?.()},
     closeTree(){treeOpen=false;paintOpen=false;if(phase==='playing'&&!touch)canvas.requestPointerLock?.()},
