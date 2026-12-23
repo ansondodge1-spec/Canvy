@@ -1269,6 +1269,10 @@ export function createEngine(
             'heavy',
             'slim',
             'spiked',
+            'titan',
+            'scout',
+            'striker',
+            'guardian',
           ]
           if (colors.includes(c) && models.includes(m)) {
             return { color: c as ColorId, model: m as ModelId }
@@ -1292,21 +1296,17 @@ export function createEngine(
     arrowMine.color.set(c.glow).multiplyScalar(4)
     mannequin.bodyMat.color.set(c.body)
     mannequin.glowMat.color.set(c.glow).multiplyScalar(3)
-    if (l.model === 'heavy') {
-      gauntlet.scale.set(1.5, 1.4, 1.4)
-      forearm.scale.set(1.6, 1.6, 1)
-      mannequin.group.scale.set(1.25, 1, 1.3)
-    } else if (l.model === 'slim') {
-      gauntlet.scale.set(0.75, 0.8, 0.8)
-      forearm.scale.set(0.7, 0.7, 1)
-      mannequin.group.scale.set(0.85, 1.07, 0.85)
-    } else {
-      gauntlet.scale.set(1, 1, 1)
-      forearm.scale.set(1, 1, 1)
-      mannequin.group.scale.set(1, 1, 1)
+    const scaleByModel: Record<ModelId, [number, number, number]> = {
+      standard: [1, 1, 1], heavy: [1.5, 1.4, 1.4], slim: [0.75, 0.8, 0.8],
+      spiked: [1.08, 1.05, 1.08], titan: [1.75, 1.55, 1.65], scout: [0.72, 0.82, 0.72],
+      striker: [1.25, 1.12, 0.88], guardian: [1.45, 1.3, 1.5],
     }
-    viewSpikes.visible = l.model === 'spiked'
-    mannequinSpikes.visible = l.model === 'spiked'
+    const [sx, sy, sz] = scaleByModel[l.model]
+    gauntlet.scale.set(sx, sy, sz)
+    forearm.scale.set(sx, sy, sz)
+    mannequin.group.scale.set(sx, sy, sz)
+    viewSpikes.visible = l.model === 'spiked' || l.model === 'striker'
+    mannequinSpikes.visible = l.model === 'spiked' || l.model === 'striker'
   }
   applyLook(look)
   ev.onLook(look)
