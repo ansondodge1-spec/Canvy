@@ -72,9 +72,20 @@ export function createEngine(canvas:HTMLCanvasElement, container:HTMLElement, ev
   const weaponMeshes=new THREE.Group(); camera.add(weaponMeshes); scene.add(camera)
   const weaponMat=new THREE.MeshStandardMaterial({color:0xb9d8ef,metalness:.85,roughness:.22,emissive:0x15334a})
   const blade=new THREE.Mesh(new THREE.BoxGeometry(.09,.85,.12),weaponMat); blade.position.set(.42,-.28,-.65); blade.rotation.z=-.25; weaponMeshes.add(blade)
-  const bow=new THREE.Group(); const bowArc=new THREE.Mesh(new THREE.TorusGeometry(.32,.035,8,24,Math.PI),new THREE.MeshStandardMaterial({color:0x9c7040,metalness:.5}));bowArc.rotation.z=Math.PI/2;bow.add(bowArc);bow.position.set(.42,-.22,-.65);weaponMeshes.add(bow)
+  const bow=new THREE.Group()
+  const bowCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,-.36,0),new THREE.Vector3(.15,-.25,0),new THREE.Vector3(.22,0,0),new THREE.Vector3(.15,.25,0),new THREE.Vector3(0,.36,0)])
+  const bowArc=new THREE.Mesh(new THREE.TubeGeometry(bowCurve,28,.035,8,false),new THREE.MeshStandardMaterial({color:0x9c7040,metalness:.72,roughness:.3}))
+  bow.add(bowArc)
+  const bowString=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-.36,.025),new THREE.Vector3(0,.36,.025)]),new THREE.LineBasicMaterial({color:0xd7e6ef}))
+  bow.add(bowString)
+  const bowGrip=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.16,8),new THREE.MeshStandardMaterial({color:0x4b3323,metalness:.3}))
+  bowGrip.position.set(.18,0,0);bowGrip.rotation.z=Math.PI/2;bow.add(bowGrip)
+bow.position.set(.42,-.22,-.65);weaponMeshes.add(bow)
   const spear=new THREE.Mesh(new THREE.CylinderGeometry(.035,.045,.95,8),new THREE.MeshStandardMaterial({color:0x92734c,metalness:.65}));spear.position.set(.42,-.25,-.7);spear.rotation.x=-.2;weaponMeshes.add(spear)
   const hammer=new THREE.Group();const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.035,.04,.8,8),new THREE.MeshStandardMaterial({color:0x806143}));const head=new THREE.Mesh(new THREE.BoxGeometry(.42,.25,.25),new THREE.MeshStandardMaterial({color:0x687b90,metalness:.8}));head.position.y=.4;hammer.add(shaft,head);hammer.position.set(.42,-.28,-.7);hammer.rotation.z=-.2;weaponMeshes.add(hammer)
+  const armsMat=new THREE.MeshStandardMaterial({color:0x7a4a24,metalness:.6,roughness:.4,emissive:0x201008})
+  const leftArm=new THREE.Mesh(new THREE.BoxGeometry(.22,.42,.34),armsMat);leftArm.position.set(-.62,-.53,-.62);camera.add(leftArm)
+  const rightArm=new THREE.Mesh(new THREE.BoxGeometry(.22,.42,.34),armsMat);rightArm.position.set(.62,-.53,-.62);camera.add(rightArm)
   const refreshWeapon=()=>{blade.visible=player.weapon==='blade';bow.visible=player.weapon==='bow';spear.visible=player.weapon==='spear';hammer.visible=player.weapon==='hammer'}
   refreshWeapon()
   function makeBot():Bot{
@@ -138,7 +149,7 @@ export function createEngine(canvas:HTMLCanvasElement, container:HTMLElement, ev
     openTree(){treeOpen=true;ev.onTree();document.exitPointerLock?.()},
     openPaint(){paintOpen=true;ev.onPaint();document.exitPointerLock?.()},
     closeTree(){treeOpen=false;paintOpen=false;if(phase==='playing'&&!touch)canvas.requestPointerLock?.()},
-    setLook(look){player.look=look;const c=COLORS.find(x=>x.id===look.color)||COLORS[0];(blade.material as THREE.MeshStandardMaterial).color.setHex(c.glow);ev.onLook(look)},
+    setLook(look){player.look=look;const c=COLORS.find(x=>x.id===look.color)||COLORS[0];(blade.material as THREE.MeshStandardMaterial).color.setHex(c.glow);armsMat.color.setHex(c.body);armsMat.emissive.setHex(c.glow).multiplyScalar(.035);const scale=look.model==='titan'||look.model==='heavy'||look.model==='guardian'?1.3:look.model==='scout'||look.model==='slim'?.78:look.model==='spiked'?1.08:1;leftArm.scale.set(scale,scale,scale);rightArm.scale.set(scale,scale,scale);ev.onLook(look)},
     lock(){canvas.requestPointerLock?.()},setTouch(v){touch=v},touchMove(x,y){moveX=clamp(x,-1,1);moveY=clamp(y,-1,1)},touchLook(dx,dy){camera.rotation.order='YXZ';camera.rotation.y-=dx*.004;camera.rotation.x=clamp(camera.rotation.x-dy*.004,-1.35,1.35)},touchAction(a){if(a==='swing')attack();if(a==='dash')doDash();if(a==='jump'&&onGround){velY=7;onGround=false}if(a==='weapon')cycleWeapon()},setWeapon(w){player.weapon=w;refreshWeapon();emitHud()},unlock(){if(phase==='paused'){phase='playing';ev.onPhase(phase);if(!touch)canvas.requestPointerLock?.()}},dispose(){running=false;document.exitPointerLock?.();window.removeEventListener('keydown',onKeyDown);window.removeEventListener('keyup',onKeyUp);window.removeEventListener('mousemove',onMouseMove);document.removeEventListener('pointerlockchange',onPointerChange);window.removeEventListener('resize',resize);renderer.dispose()}
   }
 }
