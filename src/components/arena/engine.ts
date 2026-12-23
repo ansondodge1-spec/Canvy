@@ -1144,7 +1144,7 @@ export function createEngine(
     color: glowColor(0xff7a1a, 3),
     toneMapped: false,
   })
-  for (const m of [edge, hammerGlow, spearBand, bowString]) {
+  for (const m of [edge, hammerGlow, spearBand]) {
     m.material = playerGlow
   }
   const viewSpikes = new THREE.Group()
