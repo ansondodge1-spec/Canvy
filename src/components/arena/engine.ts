@@ -2541,6 +2541,14 @@ export function createEngine(
   }
   const onMouseDown = (e: MouseEvent) => {
     if (!inWorld() || treeOpen) return
+    if (phase === 'basement' && e.button === 0 && nearBot) {
+      openTree()
+      return
+    }
+    if (phase === 'basement' && e.button === 0 && nearPaint) {
+      openPaint()
+      return
+    }
     if (locked) {
       if (e.button === 0) trySwing()
     } else if (noLock) {
