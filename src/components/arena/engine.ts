@@ -1488,6 +1488,7 @@ export function createEngine(
       e.poison = Math.max(e.poison, owned.includes('elem4') ? 10 : 5)
       e.poisonTick = Math.min(e.poisonTick || 0.8, 0.8)
     }
+    if (owned.includes('elem9') && e.burn > 0 && e.poison > 0) e.hp -= 2
   }
 
   function spawnArrow(
@@ -1544,7 +1545,7 @@ export function createEngine(
       const a = arrows[i]
       if (a === undefined) continue
       a.life -= dt
-      a.vy -= (a.mine ? 4 : 2) * dt
+      a.vy -= (a.mine && owned.includes('bow8') ? 1.5 : a.mine ? 4 : 2) * dt
       const p = a.mesh.position
       p.x += a.vx * dt
       p.y += a.vy * dt
@@ -1663,6 +1664,7 @@ export function createEngine(
       if (id === 'bow2') s.bowRate *= 0.65
       if (id === 'bow3') s.pierce = true
       if (id === 'bow4') s.twin = true
+      if (id === 'bow7') s.triple = true
       if (id === 'bow10') s.bowRate *= 0.9
       if (id === 'bow11') s.damage += 2
       if (id === 'bow12') s.triple = true
