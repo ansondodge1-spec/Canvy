@@ -89,6 +89,8 @@ type Stats = {
   bowRate: number
   pierce: boolean
   twin: boolean
+  triple: boolean
+  hammerReach: number
   spearReach: number
   spearRate: number
   spearDmg: number
@@ -115,6 +117,8 @@ function baseStats(): Stats {
     bowRate: 1,
     pierce: false,
     twin: false,
+    triple: false,
+    hammerReach: 0,
     spearReach: 0,
     spearRate: 1,
     spearDmg: 0,
@@ -1495,7 +1499,7 @@ export function createEngine(
   }
 
   function fireArrow() {
-    const offsets = stats.twin ? [-0.05, 0.05] : [0]
+    const offsets = stats.triple ? [-0.08, 0, 0.08] : stats.twin ? [-0.05, 0.05] : [0]
     const cp = Math.cos(pitch)
     for (const off of offsets) {
       const dx = -Math.sin(yaw + off) * cp
@@ -1508,7 +1512,7 @@ export function createEngine(
         dx,
         dy,
         dz,
-        46,
+        owned.includes('bow13') ? 54 : 46,
         true,
         stats.damage + 1,
       )
@@ -1612,26 +1616,60 @@ export function createEngine(
       if (id === 'blade2') s.reach += 0.6
       if (id === 'blade3') s.swingTime *= 0.75
       if (id === 'blade4') s.crit = 0.25
+      if (id === 'blade10') s.damage += 1
+      if (id === 'blade11') s.reach += 0.4
+      if (id === 'blade12') s.swingTime *= 0.9
+      if (id === 'blade13') s.crit += 0.1
+      if (id === 'blade14') s.damage += 2
       if (id === 'hull1') s.maxHp += 30
       if (id === 'hull2') s.waveHeal += 25
       if (id === 'hull3') s.dmgTaken = 0.75
       if (id === 'hull4') s.regen = 1.5
+      if (id === 'hull10') s.maxHp += 25
+      if (id === 'hull11') s.dmgTaken *= 0.9
+      if (id === 'hull12') s.regen += 1
+      if (id === 'hull13') s.waveHeal += 20
+      if (id === 'hull14') s.maxHp += 35
       if (id === 'rig1') s.speed *= 1.15
       if (id === 'rig2') s.dashCd *= 0.65
       if (id === 'rig3') s.jumps = 2
       if (id === 'rig4') s.ram = true
+      if (id === 'rig10') s.speed *= 1.1
+      if (id === 'rig11') s.dashCd *= 0.9
+      if (id === 'rig12') s.jumps = 3
+      if (id === 'rig13') s.dashCd *= 0.85
+      if (id === 'rig14') s.speed *= 1.1
       if (id === 'bow1') s.weapons.push('bow')
       if (id === 'bow2') s.bowRate *= 0.65
       if (id === 'bow3') s.pierce = true
       if (id === 'bow4') s.twin = true
+      if (id === 'bow10') s.bowRate *= 0.9
+      if (id === 'bow11') s.damage += 2
+      if (id === 'bow12') s.triple = true
+      if (id === 'bow14') s.damage += 3
       if (id === 'spear1') s.weapons.push('spear')
       if (id === 'spear2') s.spearReach += 1.2
       if (id === 'spear3') s.spearRate *= 0.7
       if (id === 'spear4') s.spearDmg += 2
+      if (id === 'spear10') s.spearDmg += 2
+      if (id === 'spear11') s.spearReach += 1
+      if (id === 'spear12') s.spearRate *= 0.85
+      if (id === 'spear13') s.spearDmg += 2
+      if (id === 'spear14') s.spearReach += 1
       if (id === 'hammer1') s.weapons.push('hammer')
       if (id === 'hammer2') s.hammerDmg += 2
       if (id === 'hammer3') s.hammerAround = true
       if (id === 'hammer4') s.quake = true
+      if (id === 'hammer10') s.hammerDmg += 2
+      if (id === 'hammer11') s.hammerReach += 0.8
+      if (id === 'hammer12') s.swingTime *= 0.9
+      if (id === 'hammer13') s.quake = true
+      if (id === 'hammer14') s.hammerDmg += 3
+      if (id === 'elem10') s.damage += 1
+      if (id === 'elem11') s.damage += 1
+      if (id === 'elem12') s.damage += 1
+      if (id === 'elem13') s.dmgTaken *= 0.9
+      if (id === 'elem14') s.damage += 2
     }
     stats = s
     hp = Math.min(hp, stats.maxHp)
@@ -1802,7 +1840,7 @@ export function createEngine(
       weapon === 'spear'
         ? stats.reach * 1.5 + stats.spearReach
         : weapon === 'hammer'
-          ? stats.reach * 0.95
+          ? stats.reach * 0.95 + stats.hammerReach
           : stats.reach
     const minDot =
       weapon === 'spear'
