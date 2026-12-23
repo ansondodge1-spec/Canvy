@@ -2101,7 +2101,8 @@ export function createEngine(
     if (toSpawn > 0 && enemies.length < 9) {
       spawnTimer -= dt
       if (spawnTimer <= 0) {
-        spawnEnemy()        toSpawn -= 1
+        spawnEnemy()
+        toSpawn -= 1
         spawnTimer = Math.max(0.5, 1.6 - wave * 0.07)
       }
     }
