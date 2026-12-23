@@ -1,9 +1,3 @@
-import {
-  createStartHandler,
-  defaultStreamHandler,
-} from '@tanstack/react-start/server'
-import { getRouter } from './router'
+import { createStart } from '@tanstack/react-start'
 
-export default createStartHandler({
-  createRouter: getRouter,
-})(defaultStreamHandler)
+export const startInstance = createStart(() => ({}))
