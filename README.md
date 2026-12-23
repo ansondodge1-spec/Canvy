@@ -22,6 +22,8 @@ npm run build
 npm run preview
 ```
 
+The production site is generated in `dist/`. Vercel is configured to deploy this standalone Vite app from that directory. The browser entry point is `index.html` -> `src/main.tsx` -> `src/App.tsx`.
+
 ## Controls
 
 - **WASD / arrow keys** — move
@@ -35,6 +37,6 @@ npm run preview
 
 The original Softr project is separate; this repository is the standalone code version.
 
-## Current build notes
+## Build checks
 
-The app uses Vite 7 with the matching React plugin 5 release. GitHub Actions runs the TypeScript check and production Vite build on pushes to `main`.
+GitHub Actions builds the Vite app, verifies that `dist/index.html` and its JavaScript bundle exist, then runs TypeScript and lint checks on the standalone app.
