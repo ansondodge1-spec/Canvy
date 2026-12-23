@@ -58,6 +58,23 @@ export function ArenaGame() {
   const [failed, setFailed] = useState(false)
   const [touch, setTouch] = useState(false)
   const [ready, setReady] = useState<Engine | null>(null)
+  const [commentIndex, setCommentIndex] = useState(0)
+  const commentary = [
+    ['Rivet', 'That robot has the tactical awareness of a traffic cone.'],
+    ['Bolt', 'I have seen shopping carts with better steering.'],
+    ['Rivet', 'A bold strategy: run directly into the problem.'],
+    ['Bolt', 'Somebody tell that bot the floor is not a trampoline.'],
+    ['Rivet', 'The crowd is on its feet. The robots are mostly on the floor.'],
+    ['Bolt', 'That was less a dodge and more an unscheduled dance move.'],
+    ['Rivet', 'Steel nerves! Questionable navigation, but steel nerves.'],
+    ['Bolt', 'Our repair crew just sighed in three different languages.'],
+  ]
+
+  useEffect(() => {
+    if (phase !== 'playing') return
+    const timer = window.setInterval(() => setCommentIndex((i) => (i + 1) % commentary.length), 6500)
+    return () => window.clearInterval(timer)
+  }, [phase])
 
   useEffect(() => {
     const stored = Number(window.localStorage.getItem('steel-arena-best'))
@@ -144,6 +161,9 @@ export function ArenaGame() {
         : `Wave ${hud.wave}`
 
   let prompt = ''
+  if (phase === 'playing' && hud.left === 0 && hud.wave > 0) {
+    prompt = 'Wave cleared — walk to the centre platform to lower into the upgrade bay.'
+  }
   if (phase === 'basement') {
     if (hud.onPlatform && !hud.canLeave) {
       prompt = 'Spend your skill point at the upgrade bot first'
@@ -243,12 +263,12 @@ export function ArenaGame() {
                   {prompt}
                 </p>
               ) : null}
-              {phase === 'basement' && touch && hud.nearBot ? (
+              {phase === 'basement' && hud.nearBot ? (
                 <Button
                   className="pointer-events-auto mb-1"
                   onClick={() => engineRef.current?.openTree()}
                 >
-                  Open skill tree
+                  Open upgrade menu
                 </Button>
               ) : null}
               {hud.weapons.length > 1 ? (
@@ -296,6 +316,11 @@ export function ArenaGame() {
             </div>
 
             {phase === 'playing' ? (
+              <>
+              <div className="pointer-events-none absolute right-4 top-24 max-w-xs rounded-lg border border-border/60 bg-background/75 px-3 py-2 text-left text-xs backdrop-blur-sm">
+                <p className="font-semibold text-primary">{commentary[commentIndex][0]} &amp; {commentary[commentIndex][0] === 'Rivet' ? 'Bolt' : 'Rivet'}</p>
+                <p>{commentary[commentIndex][1]}</p>
+              </div>
               <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
                 <div className="size-1.5 rounded-full bg-foreground/80" />
                 {hitKey > 0 ? (
@@ -309,6 +334,7 @@ export function ArenaGame() {
                   />
                 ) : null}
               </div>
+              </>
             ) : null}
           </>
         ) : null}
