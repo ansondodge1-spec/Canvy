@@ -1,3 +1,26 @@
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-export default defineConfig({ plugins:[react()] })
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import viteReact from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+import softr from '@softr/sdk/vite'
+
+export default defineConfig({
+  resolve: { tsconfigPaths: true },
+  plugins: [
+    tailwindcss(),
+    tanstackStart({
+      importProtection: {
+        client: {
+          specifiers: ['@softr/sdk/server'],
+        },
+      },
+      router: {
+        customScaffolding: {
+          routeTemplate: '',
+        },
+      },
+    }),
+    softr(),
+    viteReact(),
+  ],
+})
