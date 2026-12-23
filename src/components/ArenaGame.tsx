@@ -135,7 +135,7 @@ export function ArenaGame() {
   const hpPct = Math.max(0, (hud.hp / hud.maxHp) * 100)
   const inWorld = phase === 'playing' || phase === 'basement'
   const overlayOpen = treeOpen || paintOpen
-  const paused = inWorld && !locked && !noLock && !touch && !overlayOpen
+  const paused = phase === 'playing' && !locked && !noLock && !touch && !overlayOpen
 
   const closeTree = () => {
     setTreeOpen(false)
