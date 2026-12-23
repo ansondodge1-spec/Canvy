@@ -89,13 +89,13 @@ export function createEngine(canvas:HTMLCanvasElement, container:HTMLElement, ev
   function damagePlayer(amount:number){if(performance.now()<invulnerable)return;player.hp=Math.max(0,player.hp-amount);invulnerable=performance.now()+650;ev.onHurt();if(player.hp<=0)endGame()}
   function attack(){const now=performance.now();const delay=player.weapon==='hammer'?850:player.weapon==='bow'?500:player.weapon==='spear'?520:360;if(now-lastAttack<delay)return;lastAttack=now
     camera.getWorldDirection(forward)
-    if(player.weapon==='bow'){const origin=camera.position.clone();const ray=new THREE.Raycaster(origin,forward,0,28);const hits=ray.intersectObjects(bots.flatMap(b=>b.mesh.children),true);if(hits.length){const target=bots.find(b=>b.mesh===hits[0].object.parent||b.mesh===hits[0].object.parent?.parent);if(target)hurtBot(target,12+bonus('bow'))}return}
+    if(player.weapon==='bow'){const origin=camera.position.clone();const ray=new THREE.Raycaster(origin,forward,0,28);const hits=ray.intersectObjects(bots.flatMap(b=>b.mesh.children),true);if(hits.length){let node:THREE.Object3D|null=hits[0].object;while(node&& !bots.some(b=>b.mesh===node))node=node.parent;const target=bots.find(b=>b.mesh===node);if(target)hurtBot(target,12+bonus('bow'))}return}
     let hit=false
     for(const b of bots){const delta=b.mesh.position.clone().sub(camera.position);const dist=delta.length();delta.normalize();if(dist<(player.weapon==='spear'?4.2:player.weapon==='hammer'?3.2:2.5)&&delta.dot(forward)>.55){hurtBot(b,(player.weapon==='hammer'?24:player.weapon==='spear'?15:13)+bonus(player.weapon));hit=true}}
     ev.onHit(hit)
     const active=player.weapon==='blade'?blade:player.weapon==='spear'?spear:hammer;active.rotation.x=-.8;setTimeout(()=>{if(active)active.rotation.x=0},120)
   }
-  function bonus(branch:string){return owned.filter(id=>id.startsWith(branch)).length*2+owned.includes('blade8')?1:0}
+  function bonus(branch:string){return owned.filter(id=>id.startsWith(branch)).length*2+(owned.includes('blade8')?1:0)}
   function hurtBot(b:Bot,amount:number){b.hp-=amount;if(b.hp<=0){scene.remove(b.mesh);const i=bots.indexOf(b);if(i>=0)bots.splice(i,1);player.kills++;player.score+=100;player.points++;emitSkills()} }
   function doDash(){const now=performance.now();if(player.dash<35||now-lastDash<250)return;lastDash=now;player.dash-=35;camera.getWorldDirection(forward);camera.position.addScaledVector(forward,2.8);camera.position.y=Math.max(1.7,camera.position.y)}
   function onKeyDown(e:KeyboardEvent){keys.add(e.code);if(e.code==='Space'){e.preventDefault();if(onGround){velY=7;onGround=false}}if(e.code==='KeyF')attack();if(e.code==='ShiftLeft'||e.code==='ShiftRight')doDash();if(e.code==='KeyQ')cycleWeapon();if(e.code==='Escape'&&phase==='playing'){phase='paused';ev.onPhase(phase)}}
@@ -107,7 +107,7 @@ export function createEngine(canvas:HTMLCanvasElement, container:HTMLElement, ev
   function update(dt:number){if(phase!=='playing')return
     const speed=owned.includes('rig1')?7.8:6.8
     let x=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+moveX
-    let z=(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-(keys.has('KeyW')||keys.has('ArrowUp')?1:0)+moveY
+    let z=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)-moveY
     const len=Math.hypot(x,z)||1;x/=len;z/=len
     forward.set(-Math.sin(camera.rotation.y),0,-Math.cos(camera.rotation.y));right.set(Math.cos(camera.rotation.y),0,-Math.sin(camera.rotation.y))
     camera.position.addScaledVector(forward,z*speed*dt);camera.position.addScaledVector(right,x*speed*dt)
