@@ -20,7 +20,7 @@ export type Hud = {
 export type EngineEvents = {
   onPhase:(phase:Phase)=>void; onPaint:()=>void; onLook:(look:Look)=>void; onHud:(hud:Hud)=>void;
   onSkills:(state:SkillState)=>void; onTree:()=>void; onOver:(summary:Summary)=>void;
-  onLock:(locked:boolean)=>void; onNoLock:()=>void; onHit:(hit:boolean)=>void; onHurt:()=>void
+  onLock:(locked:boolean)=>void; onNoLock:()=>void; onHit:(hit:boolean)=>void; onHurt:()=>void; onCommentary:(speaker:string,line:string)=>void
 }
 export type Engine = {
   begin:()=>void; buy:(id:string)=>void; openTree:()=>void; openPaint:()=>void; closeTree:()=>void;
@@ -44,8 +44,8 @@ export function createEngine(canvas:HTMLCanvasElement, container:HTMLElement, ev
   renderer.shadowMap.type=THREE.PCFSoftShadowMap
   renderer.toneMapping=THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure=1.05
-  const hemi=new THREE.HemisphereLight(0x9ebcff,0x17121b,1.25); scene.add(hemi)
-  const key=new THREE.DirectionalLight(0xffd6a0,2.1); key.position.set(8,16,6); key.castShadow=true; key.shadow.mapSize.set(1024,1024); scene.add(key)
+  const hemi=new THREE.HemisphereLight(0x9ebcff,0x17121b,.8); scene.add(hemi)
+  const key=new THREE.DirectionalLight(0xffd6a0,1.25); key.position.set(8,16,6); key.castShadow=true; key.shadow.mapSize.set(1024,1024); scene.add(key)
   const arena=new THREE.Group(); scene.add(arena)
   const floor=new THREE.Mesh(new THREE.CylinderGeometry(17,17,1,64),new THREE.MeshStandardMaterial({color:0x202a38,metalness:.65,roughness:.65}))
   floor.position.y=-.55; floor.receiveShadow=true; arena.add(floor)
@@ -54,14 +54,21 @@ export function createEngine(canvas:HTMLCanvasElement, container:HTMLElement, ev
   const grid=new THREE.GridHelper(30,30,0x52718d,0x26384c); grid.position.y=.045; arena.add(grid)
   const wallMat=new THREE.MeshStandardMaterial({color:0x35475d,metalness:.6,roughness:.45})
   for(let i=0;i<32;i++){const a=i/32*Math.PI*2;const p=new THREE.Mesh(new THREE.BoxGeometry(1.2,3,.8),wallMat);p.position.set(Math.cos(a)*16,1,Math.sin(a)*16);p.lookAt(0,1,0);p.castShadow=true;arena.add(p)}
-  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const light=new THREE.PointLight(0x4aaaff,16,9,2);light.position.set(Math.cos(a)*13,4,Math.sin(a)*13);scene.add(light)}
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const light=new THREE.PointLight(0x4aaaff,5,9,2);light.position.set(Math.cos(a)*13,4,Math.sin(a)*13);scene.add(light)}
   const player={hp:100,maxHp:100,score:0,kills:0,wave:0,points:0,dash:100,weapon:'blade' as WeaponId,look:{color:'ember',model:'standard'} as Look}
   const owned:string[]=[]
   const bots:Bot[]=[]
   const keys=new Set<string>()
   const clock=new THREE.Clock()
-  let phase:Phase='menu',running=true,locked=false,touch=false,moveX=0,moveY=0,lookX=0,lookY=0,velY=0,onGround=true,lastAttack=0,lastDash=0,lastHud=0,spawnTimer=0,invulnerable=0,lift=0,paintOpen=false,treeOpen=false
+  let phase:Phase='menu',running=true,locked=false,touch=false,moveX=0,moveY=0,lookX=0,lookY=0,velY=0,onGround=true,lastAttack=0,lastDash=0,lastHud=0,spawnTimer=0,invulnerable=0,lift=5,paintOpen=false,treeOpen=false
   const eye=new THREE.Vector3(); const forward=new THREE.Vector3(); const right=new THREE.Vector3()
+  const elevator=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,.45,32),new THREE.MeshStandardMaterial({color:0x4e6d87,metalness:.75,roughness:.35,emissive:0x102638}));elevator.position.set(0,5,0);elevator.castShadow=true;scene.add(elevator)
+  const upgradeBot=new THREE.Group();upgradeBot.position.set(2,0,8);scene.add(upgradeBot)
+  const vendorBody=new THREE.Mesh(new THREE.BoxGeometry(.8,1.05,.6),new THREE.MeshStandardMaterial({color:0x9b7835,metalness:.7,roughness:.35}));vendorBody.position.y=.85;upgradeBot.add(vendorBody)
+  const vendorHead=new THREE.Mesh(new THREE.BoxGeometry(.65,.4,.55),new THREE.MeshStandardMaterial({color:0x536d82,metalness:.7,emissive:0x102c40}));vendorHead.position.y=1.58;upgradeBot.add(vendorHead)
+  const vendorEye=new THREE.Mesh(new THREE.BoxGeometry(.28,.07,.05),new THREE.MeshBasicMaterial({color:0xffc45e}));vendorEye.position.set(0,1.6,-.29);upgradeBot.add(vendorEye)
+  const vendorLamp=new THREE.PointLight(0xffb84a,2.5,5);vendorLamp.position.set(0,2.1,0);upgradeBot.add(vendorLamp)
+  const upgradePad=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,.12,24),new THREE.MeshStandardMaterial({color:0x263d52,metalness:.6,emissive:0x142c3f}));upgradePad.position.set(2,.08,8);scene.add(upgradePad)
   const weaponMeshes=new THREE.Group(); camera.add(weaponMeshes); scene.add(camera)
   const weaponMat=new THREE.MeshStandardMaterial({color:0xb9d8ef,metalness:.85,roughness:.22,emissive:0x15334a})
   const blade=new THREE.Mesh(new THREE.BoxGeometry(.09,.85,.12),weaponMat); blade.position.set(.42,-.28,-.65); blade.rotation.z=-.25; weaponMeshes.add(blade)
@@ -82,8 +89,9 @@ export function createEngine(canvas:HTMLCanvasElement, container:HTMLElement, ev
     group.position.set((Math.random()-.5)*20,0,-12-Math.random()*7);scene.add(group)
     return {mesh:group,hp:35+player.wave*7,maxHp:35+player.wave*7,speed:1.2+Math.random()*.6+player.wave*.08,hitAt:0}
   }
-  function spawnWave(){player.wave++;const count=Math.min(3+player.wave,12);for(let i=0;i<count;i++)bots.push(makeBot());spawnTimer=0;emitHud()}
-  function emitHud(){ev.onHud({wave:player.wave,score:player.score,hp:player.hp,maxHp:player.maxHp,dash:player.dash,left:bots.length,kills:player.kills,points:player.points,nearBot:bots.some(b=>b.mesh.position.distanceTo(camera.position)<3),onPlatform:camera.position.length()<2,canLeave:true,lift,weapon:player.weapon,weapons:WEAPONS.map(w=>w.id),nearPaint:camera.position.distanceTo(new THREE.Vector3(0,0,8))<3})}
+  function sayCommentary(){const a=['That robot just walked into a bad career choice.','I have seen shopping carts with better steering.','Somebody tell that bot the match started.','The arena floor is undefeated. So far.'];const b=['A bold strategy. Not a good one, but bold.','That was almost impressive. Almost.','Our repair crew is going to need a vacation.','The champion is making scrap metal look easy.'];ev.onCommentary(Math.random()>.5?'BOLT':'SPARK',(Math.random()>.5?a:b)[Math.floor(Math.random()*4)])}
+  function spawnWave(){player.wave++;sayCommentary();const count=Math.min(3+player.wave,12);for(let i=0;i<count;i++)bots.push(makeBot());spawnTimer=0;emitHud()}
+  function emitHud(){ev.onHud({wave:player.wave,score:player.score,hp:player.hp,maxHp:player.maxHp,dash:player.dash,left:bots.length,kills:player.kills,points:player.points,nearBot:bots.some(b=>b.mesh.position.distanceTo(camera.position)<3),onPlatform:camera.position.length()<2,canLeave:true,lift,weapon:player.weapon,weapons:WEAPONS.map(w=>w.id),nearPaint:camera.position.distanceTo(upgradeBot.position)<3})}
   function emitSkills(){ev.onSkills({points:player.points,owned:[...owned]})}
   function endGame(){phase='over';ev.onPhase(phase);ev.onOver({score:player.score,wave:player.wave,kills:player.kills});document.exitPointerLock?.()}
   function damagePlayer(amount:number){if(performance.now()<invulnerable)return;player.hp=Math.max(0,player.hp-amount);invulnerable=performance.now()+650;ev.onHurt();if(player.hp<=0)endGame()}
@@ -96,9 +104,9 @@ export function createEngine(canvas:HTMLCanvasElement, container:HTMLElement, ev
     const active=player.weapon==='blade'?blade:player.weapon==='spear'?spear:hammer;active.rotation.x=-.8;setTimeout(()=>{if(active)active.rotation.x=0},120)
   }
   function bonus(branch:string){return owned.filter(id=>id.startsWith(branch)).length*2+(owned.includes('blade8')?1:0)}
-  function hurtBot(b:Bot,amount:number){b.hp-=amount;if(b.hp<=0){scene.remove(b.mesh);const i=bots.indexOf(b);if(i>=0)bots.splice(i,1);player.kills++;player.score+=100;player.points++;emitSkills()} }
+  function hurtBot(b:Bot,amount:number){b.hp-=amount;if(b.hp<=0){scene.remove(b.mesh);const i=bots.indexOf(b);if(i>=0)bots.splice(i,1);player.kills++;player.score+=100;player.points++;if(player.kills%2===0)sayCommentary();emitSkills()} }
   function doDash(){const now=performance.now();if(player.dash<35||now-lastDash<250)return;lastDash=now;player.dash-=35;camera.getWorldDirection(forward);camera.position.addScaledVector(forward,2.8);camera.position.y=Math.max(1.7,camera.position.y)}
-  function onKeyDown(e:KeyboardEvent){keys.add(e.code);if(e.code==='Space'){e.preventDefault();if(onGround){velY=7;onGround=false}}if(e.code==='KeyF')attack();if(e.code==='ShiftLeft'||e.code==='ShiftRight')doDash();if(e.code==='KeyQ')cycleWeapon();if(e.code==='Escape'&&phase==='playing'){phase='paused';ev.onPhase(phase)}}
+  function onKeyDown(e:KeyboardEvent){keys.add(e.code);if(e.code==='KeyE'&&camera.position.distanceTo(upgradeBot.position)<3.2){openTree();return}if(e.code==='Space'){e.preventDefault();if(onGround){velY=7;onGround=false}}if(e.code==='KeyF')attack();if(e.code==='ShiftLeft'||e.code==='ShiftRight')doDash();if(e.code==='KeyQ')cycleWeapon();if(e.code==='Escape'&&phase==='playing'){phase='paused';ev.onPhase(phase)}}
   function onKeyUp(e:KeyboardEvent){keys.delete(e.code)}
   function cycleWeapon(){const ids=WEAPONS.map(w=>w.id);player.weapon=ids[(ids.indexOf(player.weapon)+1)%ids.length];refreshWeapon();emitHud()}
   function onMouseMove(e:MouseEvent){if(!locked||phase!=='playing')return;camera.rotation.order='YXZ';camera.rotation.y-=e.movementX*.0022;camera.rotation.x=clamp(camera.rotation.x-e.movementY*.0022,-1.35,1.35)}
@@ -116,6 +124,7 @@ export function createEngine(canvas:HTMLCanvasElement, container:HTMLElement, ev
     player.dash=Math.min(100,player.dash+12*dt)
     const now=performance.now()
     for(const b of [...bots]){const dir=camera.position.clone().sub(b.mesh.position);dir.y=0;const d=dir.length();if(d>1.45){dir.normalize();b.mesh.position.addScaledVector(dir,b.speed*dt);b.mesh.lookAt(camera.position.x,0,camera.position.z)}else if(now-b.hitAt>1000){b.hitAt=now;damagePlayer(8+player.wave)}}
+    if(lift>0&&camera.position.distanceTo(new THREE.Vector3(0,0,0))<2.5){lift=Math.max(0,lift-dt*2.2);elevator.position.y=lift}
     if(bots.length===0){spawnTimer+=dt;if(spawnTimer>2.5)spawnWave()}
     if(now-lastHud>150){lastHud=now;emitHud()}
   }
