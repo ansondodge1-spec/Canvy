@@ -52,6 +52,11 @@ export const SKILLS: ReadonlyArray<Skill> = [
   skill('blade7', 'blade', 5, 'Reaching blade', '+0.8 m sword reach', ['blade6']),
   skill('blade8', 'blade', 6, 'Heavy steel', '+1 damage with every weapon', ['blade7']),
   skill('blade9', 'blade', 7, 'Executioner', 'Critical hits deal triple', ['blade8']),
+  skill('blade10', 'blade', 8, 'Monomolecular edge', '+1 weapon damage', ['blade9']),
+  skill('blade11', 'blade', 9, 'Extended guard', '+0.4 m melee reach', ['blade10']),
+  skill('blade12', 'blade', 10, 'Servo rhythm', 'Swing 10% faster', ['blade11']),
+  skill('blade13', 'blade', 11, 'Precision core', '+10% critical chance', ['blade12']),
+  skill('blade14', 'blade', 12, 'Titan cutter', '+2 weapon damage', ['blade13']),
 
   // Hull
   skill('hull1', 'hull', 0, 'Plating', '+30 max hull and a full repair', []),
@@ -63,6 +68,11 @@ export const SKILLS: ReadonlyArray<Skill> = [
   skill('hull7', 'hull', 5, 'Repair drones', 'Repair 30 extra hull after each wave', ['hull6']),
   skill('hull8', 'hull', 6, 'Shock absorbers', 'Stay safe longer after a hit', ['hull7']),
   skill('hull9', 'hull', 7, 'Last stand', 'Once per wave, survive a deadly hit', ['hull8']),
+  skill('hull10', 'hull', 8, 'Ceramic layers', '+25 max hull', ['hull9']),
+  skill('hull11', 'hull', 9, 'Impact mesh', 'Take 10% less damage', ['hull10']),
+  skill('hull12', 'hull', 10, 'Nanite swarm', 'Regenerate 1 extra hull per second', ['hull11']),
+  skill('hull13', 'hull', 11, 'Wave reserves', 'Repair 20 extra hull after each wave', ['hull12']),
+  skill('hull14', 'hull', 12, 'Fortress frame', '+35 max hull', ['hull13']),
 
   // Rig
   skill('rig1', 'rig', 0, 'Servo boost', '+15% move speed', []),
@@ -74,6 +84,11 @@ export const SKILLS: ReadonlyArray<Skill> = [
   skill('rig7', 'rig', 5, 'Triple jump', 'Jump twice more in mid-air', ['rig6']),
   skill('rig8', 'rig', 6, 'Long dash', 'Dash travels further', ['rig7']),
   skill('rig9', 'rig', 7, 'Battering ram', 'Ram dash deals much more damage', ['rig8']),
+  skill('rig10', 'rig', 8, 'Turbo servos', '+10% move speed', ['rig9']),
+  skill('rig11', 'rig', 9, 'Dash cells', 'Dash recharges 10% faster', ['rig10']),
+  skill('rig12', 'rig', 10, 'Air control', 'Unlock a third jump', ['rig11']),
+  skill('rig13', 'rig', 11, 'Overclocked dash', 'Dash recharges 15% faster', ['rig12']),
+  skill('rig14', 'rig', 12, 'Velocity drive', '+10% move speed', ['rig13']),
 
   // Bow
   skill('bow1', 'bow', 0, 'Recurve bow', 'Unlock a ranged bow that fires fast arrows', []),
@@ -85,6 +100,11 @@ export const SKILLS: ReadonlyArray<Skill> = [
   skill('bow7', 'bow', 5, 'Triple shot', 'Bow fires three arrows at once', ['bow6']),
   skill('bow8', 'bow', 6, 'Eagle eye', 'Arrows fly much faster and flatter', ['bow7']),
   skill('bow9', 'bow', 7, 'Explosive tips', 'Arrows blast robots near the target', ['bow8']),
+  skill('bow10', 'bow', 8, 'Carbon limbs', 'Bow fires 10% faster', ['bow9']),
+  skill('bow11', 'bow', 9, 'Razor fletching', 'Arrows deal +2 damage', ['bow10']),
+  skill('bow12', 'bow', 10, 'Four-string volley', 'Fire one additional arrow', ['bow11']),
+  skill('bow13', 'bow', 11, 'Rail-guided shafts', 'Arrows fly faster', ['bow12']),
+  skill('bow14', 'bow', 12, 'Siege tips', 'Arrows deal +3 damage', ['bow13']),
 
   // Spear
   skill('spear1', 'spear', 0, 'Lancer spear', 'Unlock a long spear that thrusts through a line of robots', []),
@@ -96,6 +116,11 @@ export const SKILLS: ReadonlyArray<Skill> = [
   skill('spear7', 'spear', 5, 'Extended haft', 'Spear reaches 1.5 m further', ['spear6']),
   skill('spear8', 'spear', 6, 'Lightning jabs', 'Spear attacks 30% faster', ['spear7']),
   skill('spear9', 'spear', 7, 'Skewer', 'Spear hits throw robots far back', ['spear8']),
+  skill('spear10', 'spear', 8, 'Tempered point', 'Spear deals +2 damage', ['spear9']),
+  skill('spear11', 'spear', 9, 'Long pike', '+1 m spear reach', ['spear10']),
+  skill('spear12', 'spear', 10, 'Rapid lunge', 'Spear attacks 15% faster', ['spear11']),
+  skill('spear13', 'spear', 11, 'Piercer head', 'Spear deals +2 damage', ['spear12']),
+  skill('spear14', 'spear', 12, 'Grand lancer', '+1 m spear reach', ['spear13']),
 
   // Hammer
   skill('hammer1', 'hammer', 0, 'Siege hammer', 'Unlock a slow hammer with heavy damage and knockback', []),
@@ -107,6 +132,11 @@ export const SKILLS: ReadonlyArray<Skill> = [
   skill('hammer7', 'hammer', 5, 'Wide slam', 'Hammer reaches 1 m further', ['hammer6']),
   skill('hammer8', 'hammer', 6, 'Stagger', 'Hammer hits stun robots for a moment', ['hammer7']),
   skill('hammer9', 'hammer', 7, 'Cataclysm', 'Earthquakes reach much further and hurt more', ['hammer8']),
+  skill('hammer10', 'hammer', 8, 'Meteor core', 'Hammer deals +2 damage', ['hammer9']),
+  skill('hammer11', 'hammer', 9, 'Shockwave ring', 'Hammer reaches 0.8 m further', ['hammer10']),
+  skill('hammer12', 'hammer', 10, 'Counterweight', 'Hammer swings 10% faster', ['hammer11']),
+  skill('hammer13', 'hammer', 11, 'Seismic plates', 'Earthquake effect gains power', ['hammer12']),
+  skill('hammer14', 'hammer', 12, 'Worldbreaker', 'Hammer deals +3 damage', ['hammer13']),
 
   // Flame and poison
   skill('elem1', 'elem', 0, 'Flame edge', 'Your weapons set robots on fire', []),
@@ -118,6 +148,11 @@ export const SKILLS: ReadonlyArray<Skill> = [
   skill('elem7', 'elem', 3, 'Inferno', 'Fire deals double damage', ['elem5']),
   skill('elem8', 'elem', 3, 'Sluggish toxin', 'Poisoned robots move 40% slower', ['elem6']),
   skill('elem9', 'elem', 4, 'Chemical reaction', 'Robots that burn and are poisoned take heavy extra damage', ['elem7', 'elem8']),
+  skill('elem10', 'elem', 5, 'Blue flame', 'Elemental weapon damage +1', ['elem9']),
+  skill('elem11', 'elem', 6, 'Caustic mist', 'Elemental damage +1', ['elem10']),
+  skill('elem12', 'elem', 7, 'Thermal coating', 'All weapons deal +1 damage', ['elem11']),
+  skill('elem13', 'elem', 8, 'Corrosive shell', 'Take 10% less damage', ['elem12']),
+  skill('elem14', 'elem', 9, 'Toxic inferno', 'All weapons deal +2 damage', ['elem13']),
 ]
 
 export function isAvailable(item: Skill, owned: ReadonlyArray<string>) {
