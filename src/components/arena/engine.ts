@@ -90,6 +90,7 @@ type Stats = {
   pierce: boolean
   twin: boolean
   triple: boolean
+  explosive: boolean
   hammerReach: number
   spearReach: number
   spearRate: number
@@ -118,6 +119,7 @@ function baseStats(): Stats {
     pierce: false,
     twin: false,
     triple: false,
+    explosive: false,
     hammerReach: 0,
     spearReach: 0,
     spearRate: 1,
@@ -1563,6 +1565,14 @@ export function createEngine(
           const crit = Math.random() < stats.crit
           e.hp -= a.dmg * (crit ? 2 : 1)
           applyElemental(e)
+          if (stats.explosive) {
+            for (const other of enemies) {
+              if (other !== e && Math.hypot(other.group.position.x - e.group.position.x, other.group.position.z - e.group.position.z) < 2.6) {
+                other.hp -= Math.max(1, Math.floor(a.dmg * 0.5))
+                other.flash = 0.12
+              }
+            }
+          }
           e.flash = 0.16
           e.windup = 0
           e.strike = 0
@@ -1665,6 +1675,7 @@ export function createEngine(
       if (id === 'bow3') s.pierce = true
       if (id === 'bow4') s.twin = true
       if (id === 'bow7') s.triple = true
+      if (id === 'bow9') s.explosive = true
       if (id === 'bow10') s.bowRate *= 0.9
       if (id === 'bow11') s.damage += 2
       if (id === 'bow12') s.triple = true
