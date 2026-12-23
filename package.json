@@ -9,7 +9,7 @@
     "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "latest",
+    "@vitejs/plugin-react": "^5.0.0",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "three": "^0.180.0",
