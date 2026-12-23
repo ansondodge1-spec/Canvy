@@ -400,7 +400,7 @@ export function createEngine(
 
   const composer = new EffectComposer(renderer)
   composer.addPass(new RenderPass(scene, camera))
-  const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.8, 0.6, 0.88)
+  const bloom = new UnrealBloomPass(new THREE.Vector2(512, 512), 0.42, 0.55, 0.92)
   composer.addPass(bloom)
   composer.addPass(new OutputPass())
 
@@ -419,10 +419,10 @@ export function createEngine(
   key.shadow.bias = -0.0004
   key.shadow.normalBias = 0.04
   scene.add(key)
-  const warm = new THREE.PointLight(0xff7a1a, 90, 42, 2)
+  const warm = new THREE.PointLight(0xff7a1a, 42, 36, 2)
   warm.position.set(-13, 3.2, -4)
   scene.add(warm)
-  const cool = new THREE.PointLight(0x2bb6ff, 90, 42, 2)
+  const cool = new THREE.PointLight(0x2bb6ff, 42, 36, 2)
   cool.position.set(13, 3.2, 4)
   scene.add(cool)
 
@@ -956,18 +956,33 @@ export function createEngine(
 
   const bowGroup = new THREE.Group()
   const bowArc = new THREE.Mesh(
-    new THREE.TorusGeometry(0.45, 0.022, 8, 24, Math.PI),
+    new THREE.TorusGeometry(0.48, 0.035, 10, 40, Math.PI * 1.08),
     leather,
   )
   bowArc.rotation.z = -Math.PI / 2
   bowArc.position.y = 0.3
   bowGroup.add(bowArc)
-  const bowString = new THREE.Mesh(
-    new THREE.BoxGeometry(0.006, 0.9, 0.006),
-    orangeGlow,
+  const bowGrip = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.045, 0.055, 0.24, 10),
+    botDark,
   )
-  bowString.position.set(-0.0, 0.3, 0)
+  bowGrip.position.set(0, 0.3, 0)
+  bowGroup.add(bowGrip)
+  const bowTipMat = new THREE.MeshStandardMaterial({ color: 0xc7a879, metalness: 0.35, roughness: 0.5 })
+  for (const side of [-1, 1]) {
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), bowTipMat)
+    tip.position.set(side * 0.46, 0.3, 0)
+    bowGroup.add(tip)
+  }
+  const bowString = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.006, 0.006, 0.92, 5),
+    new THREE.MeshStandardMaterial({ color: 0xe8e2d2, roughness: 0.8 }),
+  )
+  bowString.position.set(0, 0.3, 0.015)
   bowGroup.add(bowString)
+  const nock = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), orangeGlow)
+  nock.position.set(0, 0.3, 0.035)
+  bowGroup.add(nock)
   hand.add(bowGroup)
 
   hammerGroup.visible = false
@@ -1394,6 +1409,7 @@ export function createEngine(
   let jumpsUsed = 0
   let groundY = 0
   let platformY = 0
+  let awaitCenter = false
   let points = 0
   let owned: Array<string> = []
   let transitDir: 'down' | 'up' = 'down'
@@ -1657,6 +1673,7 @@ export function createEngine(
     particles.length = 0
     owned = []
     points = 0
+    awaitCenter = false
     stats = baseStats()
     groundY = 0
     platformY = 0
@@ -2136,15 +2153,21 @@ export function createEngine(
       ev.onOver({ score, wave, kills })
       setPhase('over')
       releaseLock()
-    } else if (phase === 'playing' && toSpawn === 0 && enemies.length === 0) {
+    } else if (phase === 'playing' && toSpawn === 0 && enemies.length === 0 && !awaitCenter) {
       points += 1
       hp = Math.min(stats.maxHp, hp + stats.waveHeal)
-      transitDir = 'down'
-      transitT = 0
+      awaitCenter = true
       swingT = -1
       clearArrows()
-      setPhase('transit')
       emitSkills()
+      emitHud()
+    }
+
+    if (phase === 'playing' && awaitCenter && Math.hypot(px, pz) < 2.4) {
+      awaitCenter = false
+      transitDir = 'down'
+      transitT = 0
+      setPhase('transit')
       noise(2.5, 80, 0.5)
     }
 
@@ -2336,8 +2359,8 @@ export function createEngine(
     }
     emberMesh.instanceMatrix.needsUpdate = true
 
-    warm.intensity = 90 + Math.sin(time * 5) * 10
-    cool.intensity = 90 + Math.cos(time * 4.3) * 10
+    warm.intensity = 42 + Math.sin(time * 5) * 4
+    cool.intensity = 42 + Math.cos(time * 4.3) * 4
 
     // Platform, lift pad and upgrade bot
     platform.position.y = platformY
