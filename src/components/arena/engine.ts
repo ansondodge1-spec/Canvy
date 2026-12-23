@@ -1821,6 +1821,22 @@ export function createEngine(
   }
 
   function killEnemy(e: Enemy) {
+    if (owned.includes('elem5') && e.burn > 0) {
+      for (const other of enemies) {
+        if (other !== e && Math.hypot(other.group.position.x - e.group.position.x, other.group.position.z - e.group.position.z) < 4) {
+          other.burn = Math.max(other.burn, 3)
+          other.burnTick = Math.min(other.burnTick || 0.5, 0.5)
+        }
+      }
+    }
+    if (owned.includes('elem6') && e.poison > 0) {
+      for (const other of enemies) {
+        if (other !== e && Math.hypot(other.group.position.x - e.group.position.x, other.group.position.z - e.group.position.z) < 4) {
+          other.poison = Math.max(other.poison, 4)
+          other.poisonTick = Math.min(other.poisonTick || 0.8, 0.8)
+        }
+      }
+    }
     kills += 1
     score += KINDS[e.kind].score
     const p = e.group.position
@@ -2108,6 +2124,7 @@ export function createEngine(
       const dist = Math.hypot(dx, dz) || 0.001
       const reachK = cfg.reach ?? 1
       const startDist = (1.7 * e.scale + 0.9) * reachK
+      const moveSpeed = cfg.speed * (e.poison > 0 && owned.includes('elem8') ? 0.6 : 1)
       let walking = false
       if (e.kind === 'archer') {
         if (e.strike > 0) e.strike -= dt
@@ -2137,12 +2154,12 @@ export function createEngine(
         } else if (e.cooldown <= 0 && dist < 26 && dist > 4) {
           e.windup = cfg.windup
         } else if (dist > 14) {
-          pos.x += (dx / dist) * cfg.speed * dt
-          pos.z += (dz / dist) * cfg.speed * dt
+          pos.x += (dx / dist) * moveSpeed * dt
+          pos.z += (dz / dist) * moveSpeed * dt
           walking = true
         } else if (dist < 7) {
-          pos.x -= (dx / dist) * cfg.speed * dt
-          pos.z -= (dz / dist) * cfg.speed * dt
+          pos.x -= (dx / dist) * moveSpeed * dt
+          pos.z -= (dz / dist) * moveSpeed * dt
           walking = true
         }
       } else if (e.strike > 0) {
@@ -2159,8 +2176,8 @@ export function createEngine(
       } else if (dist < startDist && e.cooldown <= 0) {
         e.windup = cfg.windup
       } else if (dist > startDist * 0.8) {
-        pos.x += (dx / dist) * cfg.speed * dt
-        pos.z += (dz / dist) * cfg.speed * dt
+        pos.x += (dx / dist) * moveSpeed * dt
+        pos.z += (dz / dist) * moveSpeed * dt
         walking = true
       }
       pos.x += e.vx * dt
@@ -2168,7 +2185,7 @@ export function createEngine(
       e.vx *= Math.max(0, 1 - dt * 7)
       e.vz *= Math.max(0, 1 - dt * 7)
       pos.y = walking ? Math.abs(Math.sin(e.walk)) * 0.06 * e.scale : 0
-      if (walking) e.walk += dt * cfg.speed * 2.4
+      if (walking) e.walk += dt * moveSpeed * 2.4
       e.group.rotation.y = Math.atan2(dx, dz)
 
       // Pose
