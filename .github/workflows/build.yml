@@ -17,6 +17,12 @@ jobs:
       - run: npm install
       - name: Production build
         run: npm run build
+      - name: Verify deployable Vite output
+        run: |
+          test -s dist/index.html
+          test -d dist/assets
+          find dist/assets -maxdepth 1 -type f -name '*.js' -size +0c | grep -q .
+          grep -Eq '<script[^>]+type="module"[^>]+src="/assets/[^"]+\\.js"' dist/index.html
       - name: TypeScript check
         run: npm run typecheck
       - name: Lint
