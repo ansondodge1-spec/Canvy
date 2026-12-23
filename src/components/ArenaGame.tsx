@@ -318,7 +318,7 @@ export function ArenaGame() {
             {phase === 'playing' ? (
               <>
               <div className="pointer-events-none absolute right-4 top-24 max-w-xs rounded-lg border border-border/60 bg-background/75 px-3 py-2 text-left text-xs backdrop-blur-sm">
-                <p className="font-semibold text-primary">{commentary[commentIndex][0]} &amp; {commentary[commentIndex][0] === 'Rivet' ? 'Bolt' : 'Rivet'}</p>
+                <p className="font-semibold text-primary">{commentary[commentIndex][0]} · Steel Arena Live</p>
                 <p>{commentary[commentIndex][1]}</p>
               </div>
               <div className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
